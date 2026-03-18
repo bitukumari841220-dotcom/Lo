@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>जीरो-काटा स्कोरबोर्ड के साथ</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f4f4f9; padding: 20px; }
+        h1 { color: #2c3e50; }
+        
+        /* स्कोरबोर्ड स्टाइल */
+        .scoreboard { display: flex; gap: 40px; margin-bottom: 20px; background: #fff; padding: 15px 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .score-box { text-align: center; font-size: 1.2rem; }
+        .score-num { font-size: 2rem; display: block; color: #e74c3c; }
+
+        .status { margin: 15px 0; font-size: 1.3rem; font-weight: bold; color: #34495e; }
+        
+        .board { display: grid; grid-template-columns: repeat(3, 100px); grid-gap: 8px; }
+        .cell { width: 100px; height: 100px; background-color: #fff; border: 3px solid #34495e; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 2.5rem; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .cell:hover { background-color: #ecf0f1; }
+        .cell.taken { cursor: not-allowed; }
+
+        .buttons { margin-top: 25px; display: flex; gap: 10px; }
+        button { padding: 12px 25px; font-size: 1rem; cursor: pointer; border: none; border-radius: 5px; color: white; transition: 0.2s; }
+        .btn-reset { background-color: #3498db; }
+        .btn-clear { background-color: #95a5a6; }
+        button:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <h1>जीरो-काटा (Scoreboard)</h1>
+
+    <div class="scoreboard">
+        <div class="score-box">खिलाड़ी X <span id="scoreX" class="score-num">0</span></div>
+        <div class="score-box">खिलाड़ी O <span id="scoreO" class="score-num">0</span></div>
+    </div>
+
+    <div class="status" id="status">खिलाड़ी X की बारी</div>
+    
+    <div class="board" id="board">
+        <div class="cell" onclick="makeMove(this, 0)"></div>
+        <div class="cell" onclick="makeMove(this, 1)"></div>
+        <div class="cell" onclick="makeMove(this, 2)"></div>
+        <div class="cell" onclick="makeMove(this, 3)"></div>
+        <div class="cell" onclick="makeMove(this, 4)"></div>
+        <div class="cell" onclick="makeMove(this, 5)"></div>
+        <div class="cell" onclick="makeMove(this, 6)"></div>
+        <div class="cell" onclick="makeMove(this, 7)"></div>
+        <div class="cell" onclick="makeMove(this, 8)"></div>
+    </div>
+
+    <div class="buttons">
+        <button class="btn-reset" onclick="resetBoard()">अगला राउंड</button>
+        <button class="btn-clear" onclick="fullReset()">स्कोर शून्य करें</button>
+    </div>
+
+    <script>
+        let currentPlayer = 'X';
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+        let gameActive = true;
+        let xScore = 0;
+        let oScore = 0;
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function makeMove(cell, index) {
+            if (gameState[index] !== "" || !gameActive) return;
+
+            gameState[index] = currentPlayer;
+            cell.innerText = currentPlayer;
+            cell.style.color = currentPlayer === 'X' ? '#e74c3c' : '#2ecc71';
+            cell.classList.add('taken');
+
+            checkResult();
+        }
+
+        function checkResult() {
+            let roundWon = false;
+            for (let condition of winningConditions) {
+                let [a, b, c] = condition;
+                if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                    roundWon = true;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                document.getElementById('status').innerText = `🎉 खिलाड़ी ${currentPlayer} जीता!`;
+                updateScore(currentPlayer);
+                gameActive = false;
+                return;
+            }
+
+            if (!gameState.includes("")) {
+                document.getElementById('status').innerText = "🤝 गेम ड्रॉ!";
+                gameActive = false;
+                return;
+            }
+
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            document.getElementById('status').innerText = `खिलाड़ी ${currentPlayer} की बारी`;
+        }
+
+        function updateScore(winner) {
+            if (winner === 'X') {
+                xScore++;
+                document.getElementById('scoreX').innerText = xScore;
+            } else {
+                oScore++;
+                document.getElementById('scoreO').innerText = oScore;
+            }
+        }
+
+        function resetBoard() {
+            currentPlayer = 'X';
+            gameState = ["", "", "", "", "", "", "", "", ""];
+            gameActive = true;
+            document.getElementById('status').innerText = "खिलाड़ी X की बारी";
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.innerText = "";
+                cell.classList.remove('taken');
+            });
+        }
+
+        function fullReset() {
+            xScore = 0;
+            oScore = 0;
+            document.getElementById('scoreX').innerText = "0";
+            document.getElementById('scoreO').innerText = "0";
+            resetBoard();
+        }
+    </script>
+</body>
+</html>
